@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A1B2E">
+<title>夜のしずく — 今日の3つの星</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --night:#1A1B2E;
+  --night-deep:#12131F;
+  --star:#F4C97D;
+  --star-soft:#F4C97D55;
+  --mist:#2E3050;
+  --mist-light:#3D3F66;
+  --text-main:#EDEBF5;
+  --text-sub:#9A9AB8;
+  --good:#8FBFA3;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:radial-gradient(circle at 50% 0%, #23244A 0%, var(--night) 45%, var(--night-deep) 100%);
+  color:var(--text-main);
+  font-family:"Hiragino Sans","Yu Gothic",sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.serif{ font-family:"Hiragino Mincho ProN","Yu Mincho",serif; }
+
+#app{ max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; }
+
+/* ---------- Stars background ---------- */
+.bg-stars{ position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5; }
+.bg-stars span{
+  position:absolute; width:2px; height:2px; background:var(--text-main);
+  border-radius:50%; animation:twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle{ 0%,100%{opacity:.15;} 50%{opacity:.9;} }
+
+/* ---------- Header / nav ---------- */
+header{
+  padding:28px 24px 16px; text-align:center; position:relative; z-index:1;
+}
+header h1{
+  font-size:22px; margin:0; font-weight:600; letter-spacing:.05em;
+}
+header p{ margin:6px 0 0; font-size:12px; color:var(--text-sub); letter-spacing:.1em; }
+
+main{ flex:1; padding:8px 20px 100px; position:relative; z-index:1; }
+
+.card{
+  background:linear-gradient(160deg, var(--mist) 0%, #262842 100%);
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.05);
+}
+.card h2{ font-size:15px; margin:0 0 14px; color:var(--star); font-weight:600; letter-spacing:.04em; }
+.card h2 .icon{ margin-right:6px; }
+
+/* ---------- Bottom nav ---------- */
+nav.tabbar{
+  position:fixed; bottom:0; left:0; right:0;
+  max-width:480px; margin:0 auto;
+  background:rgba(18,19,31,.92);
+  backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,255,255,.06);
+  display:flex; justify-content:space-around;
+  padding:10px 6px calc(10px + env(safe-area-inset-bottom));
+  z-index:10;
+}
+nav.tabbar button{
+  background:none; border:none; color:var(--text-sub);
+  font-size:11px; display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px 10px; border-radius:12px; transition:.2s; font-family:inherit;
+}
+nav.tabbar button.active{ color:var(--star); }
+nav.tabbar button .ico{ font-size:20px; }
+
+.page{ display:none; animation:fadein .35s ease; }
+.page.active{ display:block; }
+@keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+/* ---------- Buttons / inputs ---------- */
+.btn{
+  background:linear-gradient(160deg,var(--star),#E0A95E);
+  color:#1A1B2E; border:none; border-radius:14px; padding:14px 18px;
+  font-size:15px; font-weight:700; width:100%; cursor:pointer;
+  box-shadow:0 4px 14px rgba(244,201,125,.25);
+  font-family:inherit; letter-spacing:.03em;
+}
+.btn:active{ transform:scale(.98); }
+.btn.secondary{
+  background:var(--mist-light); color:var(--text-main); box-shadow:none;
+}
+.btn.ghost{
+  background:transparent; color:var(--text-sub); border:1px solid var(--mist-light);
+  box-shadow:none;
+}
+input[type=text], input[type=time], textarea{
+  width:100%; background:var(--night-deep); border:1px solid var(--mist-light);
+  color:var(--text-main); border-radius:12px; padding:13px 14px; font-size:15px;
+  font-family:inherit; outline:none;
+}
+input[type=time]{ color-scheme:dark; }
+textarea{ resize:none; min-height:48px; }
+input::placeholder, textarea::placeholder{ color:#62628A; }
+label.field-label{ display:block; font-size:12px; color:var(--text-sub); margin:0 0 6px 2px; letter-spacing:.04em; }
+.row{ display:flex; gap:12px; }
+.row > *{ flex:1; }
+
+/* ---------- Good-thing inputs ---------- */
+.good-item{
+  display:flex; align-items:flex-start; gap:10px; margin-bottom:12px;
+}
+.good-item .star-mark{
+  width:34px; height:34px; min-width:34px; border-radius:50%;
+  background:var(--night-deep); display:flex; align-items:center; justify-content:center;
+  font-size:16px; color:var(--star); margin-top:2px;
+}
+.good-item textarea{ flex:1; }
+.mic-btn{
+  background:var(--night-deep); border:1px solid var(--mist-light); color:var(--star);
+  border-radius:12px; width:46px; min-width:46px; font-size:18px; cursor:pointer;
+}
+.mic-btn.listening{ background:var(--star); color:var(--night); animation:pulse 1s infinite; }
+@keyframes pulse{ 0%,100%{box-shadow:0 0 0 0 var(--star-soft);} 50%{box-shadow:0 0 0 8px transparent;} }
+
+/* ---------- Rating stars ---------- */
+.rating{ display:flex; gap:10px; justify-content:center; margin:6px 0 4px; }
+.rating .star-btn{
+  font-size:34px; background:none; border:none; cursor:pointer;
+  color:var(--mist-light); transition:.15s; padding:0;
+}
+.rating .star-btn.on{ color:var(--star); text-shadow:0 0 12px var(--star-soft); }
+
+/* ---------- Todo list ---------- */
+.todo-item{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.todo-item input[type=checkbox]{ width:20px; height:20px; accent-color:var(--star); }
+.todo-item span{ flex:1; font-size:14px; }
+.todo-item span.done{ text-decoration:line-through; color:var(--text-sub); }
+.todo-item .del{ background:none; border:none; color:var(--text-sub); font-size:16px; cursor:pointer; padding:4px; }
+.add-todo-row{ display:flex; gap:8px; margin-top:8px; }
+.add-todo-row input{ flex:1; }
+.add-todo-row button{ width:46px; flex:none; border-radius:12px; }
+
+/* ---------- Calendar ---------- */
+.cal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.cal-header button{ background:none; border:none; color:var(--star); font-size:18px; padding:6px 12px; }
+.cal-header .month-label{ font-size:15px; font-weight:600; }
+.cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center; }
+.cal-grid .dow{ font-size:11px; color:var(--text-sub); padding-bottom:4px; }
+.cal-day{
+  aspect-ratio:1; border-radius:10px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; font-size:12px; position:relative; background:var(--night-deep);
+  border:1px solid transparent; cursor:pointer; color:var(--text-main);
+}
+.cal-day.empty{ background:transparent; cursor:default; }
+.cal-day.has-entry{ border-color:var(--star-soft); }
+.cal-day .dot{ width:5px; height:5px; border-radius:50%; background:var(--star); margin-top:2px; }
+.cal-day.today{ box-shadow:0 0 0 2px var(--star) inset; }
+
+.week-summary{ margin-top:16px; }
+.week-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 4px; border-bottom:1px solid rgba(255,255,255,.06); font-size:13px;
+}
+.week-row:last-child{ border-bottom:none; }
+.week-row .stars-mini{ color:var(--star); font-size:13px; letter-spacing:1px; }
+.week-row .avg{ color:var(--text-sub); font-size:12px; margin-left:6px; }
+
+/* ---------- Detail modal ---------- */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50;
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:.25s;
+}
+.modal-backdrop.show{ opacity:1; pointer-events:auto; }
+.modal-sheet{
+  background:var(--night); width:100%; max-width:480px; border-radius:24px 24px 0 0;
+  padding:24px 22px calc(28px + env(safe-area-inset-bottom)); max-height:80vh; overflow-y:auto;
+  transform:translateY(100%); transition:.3s cubic-bezier(.2,.8,.2,1);
+}
+.modal-backdrop.show .modal-sheet{ transform:translateY(0); }
+.modal-sheet h3{ margin:0 0 14px; font-size:16px; color:var(--star); }
+.modal-sheet .goods li{ margin-bottom:8px; font-size:14px; line-height:1.5; list-style:none; padding-left:20px; position:relative; }
+.modal-sheet .goods li:before{ content:"✦"; position:absolute; left:0; color:var(--star); }
+.modal-sheet .close-x{ position:absolute; right:18px; top:18px; background:none; border:none; color:var(--text-sub); font-size:20px; }
+
+/* ---------- Settings ---------- */
+.toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:10px 0; }
+.switch{ position:relative; width:46px; height:26px; }
+.switch input{ opacity:0; width:0; height:0; }
+.slider{ position:absolute; inset:0; background:var(--mist-light); border-radius:14px; cursor:pointer; transition:.2s; }
+.slider:before{ content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; background:var(--text-main); border-radius:50%; transition:.2s; }
+.switch input:checked + .slider{ background:var(--star); }
+.switch input:checked + .slider:before{ transform:translateX(20px); background:var(--night); }
+
+.toast{
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--star); color:var(--night); padding:12px 22px; border-radius:30px;
+  font-size:13px; font-weight:700; z-index:60; opacity:0; transition:.3s; pointer-events:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.4);
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+.empty-state{ text-align:center; color:var(--text-sub); font-size:13px; padding:30px 10px; }
+.hint{ font-size:11px; color:var(--text-sub); margin-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="bg-stars" id="bgStars"></div>
+<div id="app">
+
+  <header>
+    <h1 class="serif">夜のしずく</h1>
+    <p>TODAY'S THREE STARS</p>
+  </header>
+
+  <main>
+
+    <!-- ============ HOME / RECORD ============ -->
+    <section class="page active" id="page-home">
+      <div class="card" id="recordCard">
+        <h2><span class="icon">✦</span>今日の良かったこと</h2>
+        <div id="goodInputs"></div>
+        <p class="hint">タップしてマイクで話すか、文字で入力してください。</p>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">★</span>今日の採点</h2>
+        <div class="rating" id="ratingStars">
+          <button class="star-btn" data-v="1">★</button>
+          <button class="star-btn" data-v="2">★</button>
+          <button class="star-btn" data-v="3">★</button>
+          <button class="star-btn" data-v="4">★</button>
+          <button class="star-btn" data-v="5">★</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">☀</span>明日のTODO</h2>
+        <div id="todoList"></div>
+        <div class="add-todo-row">
+          <input type="text" id="newTodoInput" placeholder="明日やること">
+          <button class="btn secondary" id="addTodoBtn">＋</button>
+        </div>
+      </div>
+
+      <button class="btn" id="saveTodayBtn">今日の記録を保存する</button>
+    </section>
+
+    <!-- ============ CALENDAR ============ -->
+    <section class="page" id="page-calendar">
+      <div class="card">
+        <div class="cal-header">
+          <button id="prevMonth">‹</button>
+          <span class="month-label" id="monthLabel"></span>
+          <button id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card week-summary">
+        <h2><span class="icon">📊</span>週ごとの平均星評価</h2>
+        <div id="weekList"></div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+      <div class="card">
+        <h2><span class="icon">🌙</span>入眠・起床の設定</h2>
+        <div class="row">
+          <div>
+            <label class="field-label">入眠時間</label>
+            <input type="time" id="sleepTime" value="23:00">
+          </div>
+          <div>
+            <label class="field-label">起床時間</label>
+            <input type="time" id="wakeTime" value="07:00">
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <label class="field-label">入眠前の通知タイミング</label>
+          <select id="notifyBefore" style="width:100%;background:var(--night-deep);border:1px solid var(--mist-light);color:var(--text-main);border-radius:12px;padding:13px;font-size:15px;">
+            <option value="10">10分前</option>
+            <option value="20" selected>20分前</option>
+            <option value="30">30分前</option>
+            <option value="60">1時間前</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <span>夜の記録リマインドを通知</span>
+          <label class="switch"><input type="checkbox" id="notifyNightToggle" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>起床後にTODOを通知</span>
+          <label class="switch"><input type="checkbox" id="notifyMorningToggle" checked><span class="slider"></span></label>
+        </div>
+        <button class="btn secondary" id="permBtn" style="margin-top:10px;">通知を許可する</button>
+        <p class="hint" id="permStatus"></p>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">⚙</span>データ</h2>
+        <button class="btn ghost" id="exportBtn">記録をエクスポート（JSON）</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-page="home"><span class="ico">✦</span>記録</button>
+    <button class="tab-btn" data-page="calendar"><span class="ico">📅</span>振り返り</button>
+    <button class="tab-btn" data-page="settings"><span class="ico">⚙</span>設定</button>
+  </nav>
+</div>
+
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal-sheet">
+    <button class="close-x" id="closeModal">✕</button>
+    <h3 id="modalDate"></h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
